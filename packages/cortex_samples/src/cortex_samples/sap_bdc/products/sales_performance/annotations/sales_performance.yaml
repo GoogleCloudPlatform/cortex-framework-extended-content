@@ -1,0 +1,90 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+description: "Sales performance reporting view for SAP BDC providing insights into sales orders, items, rejection and delivery statuses, return and statistical indicators, signed item net amounts, customer and product dimensions, and overdue delivery tracking."
+fields:
+  - name: sales_order
+    description: "Sales Order Number"
+  - name: sales_order_item
+    description: "Sales Order Item Number"
+  - name: sales_order_type
+    description: "Sales Order Type"
+  - name: sales_order_date
+    description: "Sales Order Date"
+  - name: sales_organization
+    description: "Sales Organization"
+  - name: organization_division
+    description: "Organization Division"
+  - name: distribution_channel
+    description: "Distribution Channel"
+  - name: sold_to_party
+    description: "Sold-To Party / Customer ID"
+  - name: customer_name
+    description: "Customer Name"
+  - name: product_group
+    description: "Product Group"
+  - name: product
+    description: "Product / Material ID"
+  - name: sales_order_item_text
+    description: "Sales Order Item Description"
+  - name: order_quantity
+    description: "Order Quantity"
+  - name: order_quantity_unit
+    description: "Order Quantity Unit"
+  - name: total_net_amount
+    description: "Header Total Net Amount of Sales Order (Repeated Per Item)"
+  - name: net_amount
+    description: "Net Amount of Sales Order Item"
+  - name: transaction_currency
+    description: "Transaction Currency"
+  - name: delivery_status
+    description: "Item Delivery Status"
+  - name: total_delivery_status
+    description: "Total Delivery Status"
+  - name: requested_delivery_date
+    description: "Requested Delivery Date"
+  - name: delivery_block_reason
+    description: "Delivery Block Reason"
+  - name: overall_total_delivery_status
+    description: "Overall Total Delivery Status"
+  - name: is_delivery_overdue
+    description: "Indicator: Delivery Is Overdue (Header Requested Delivery Date Passed, Item Not Rejected and Not a Return, Positive Order Quantity, and Total Delivery Status in Configured Open Delivery Statuses, Default A or B)"
+  - name: year_of_sales_document
+    description: "Year of Sales Document"
+  - name: month_of_sales_document
+    description: "Month of Sales Document"
+  - name: quarter_of_sales_document
+    description: "Quarter of Sales Document"
+  - name: year_of_requested_delivery
+    description: "Year of Requested Delivery"
+  - name: month_of_requested_delivery
+    description: "Month of Requested Delivery"
+  - name: quarter_of_requested_delivery
+    description: "Quarter of Requested Delivery"
+  - name: sales_order_processing_type
+    description: "Sales Order Processing Type"
+  - name: sales_order_item_category
+    description: "Sales Order Item Category"
+  - name: sales_order_item_type
+    description: "Sales Order Item Type"
+  - name: sales_document_rjcn_reason
+    description: "Reason for Rejection of Sales Document Item"
+  - name: is_rejected
+    description: "Indicator: Sales Order Item Is Rejected"
+  - name: is_returns_item
+    description: "Indicator: Sales Order Item Is a Returns Item"
+  - name: statistical_value_control
+    description: "Statistical Value Control Indicator"
+  - name: signed_net_amount
+    description: "Signed Net Amount of Sales Order Item (Zero for Statistical Items; Preserves Native Negative Return Signs and Rejected Items so Non-Statistical Items Sum to Header Total Net Amount; Filter is_rejected = FALSE for Non-Rejected Commercial Revenue)"

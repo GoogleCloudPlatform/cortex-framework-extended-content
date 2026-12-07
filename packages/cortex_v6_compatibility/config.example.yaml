@@ -1,0 +1,132 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Example configuration snippet for enabling `cortex_v6_compatibility` in your `config/config.yaml`.
+# IMPORTANT:
+# 1. Deploy `cortex_v6_compatibility_target` to a separate BigQuery dataset from v7 `product_target`.
+# 2. Enable all 6 compatibility modules together due to cross-module dependencies.
+# Assumes this repository was added as a Git submodule at `external_namespaces/` in the workspace root.
+
+data:
+  namespaces:
+    - name: cortex
+    - name: cortex_v6_compatibility
+      path: ../external_namespaces/packages/cortex_v6_compatibility/src/cortex_v6_compatibility
+
+  datasets:
+    - id: cortex_v6_compatibility_target
+      projectId: YOUR_TARGET_PROJECT_ID
+      datasetId: cortex_v6_compatibility
+
+  modules:
+    products:
+      - moduleId: sap_cortex_v6_compatibility_master_data
+        modulePath: cortex_v6_compatibility.sap.products.master_data
+        enabled: true
+        syncToKc: false
+        dependencyBindings:
+          sapModule: erp
+        dataTargetId: cortex_v6_compatibility_target
+
+      - moduleId: sap_cortex_v6_compatibility_accounts_payable
+        modulePath: cortex_v6_compatibility.sap.products.accounts_payable
+        enabled: true
+        syncToKc: false
+        dependencyBindings:
+          sapModule: erp
+          sapMasterData: sap_cortex_v6_compatibility_master_data
+          sapFinance: sap_cortex_v6_compatibility_finance
+          sapPurchasing: sap_cortex_v6_compatibility_purchasing
+        dataTargetId: cortex_v6_compatibility_target
+        moduleSettings:
+          # Target currencies for AP reporting. (Default: ['USD'])
+          targetCurrencies: ['USD']
+          # Exchange rate type. (Default: 'M')
+          rateType: 'M'
+          # SAP Document Types (BLART) classified as payment documents. (Default: ['KZ', 'ZP'])
+          paymentDocTypes: ['KZ', 'ZP']
+          # Transaction key (KTOSL) for cash discounts. (Default: 'SKE')
+          cashDiscountTransactionKey: 'SKE'
+          # RBKP.RBSTAT values treated as parked supplier invoices. (Default: ['A', 'B'])
+          parkedInvoiceStatuses: ['A', 'B']
+          # FI Document Types (BLART) counted as supplier invoices / credit memos. (Default: ['RE', 'RN', 'KR', 'KG', 'RA'])
+          invoiceDocTypes: ['RE', 'RN', 'KR', 'KG', 'RA']
+
+      - moduleId: sap_cortex_v6_compatibility_finance
+        modulePath: cortex_v6_compatibility.sap.products.finance
+        enabled: true
+        syncToKc: false
+        dependencyBindings:
+          sapModule: erp
+          sapMasterData: sap_cortex_v6_compatibility_master_data
+        dataTargetId: cortex_v6_compatibility_target
+        moduleSettings:
+          # Target currencies for financial statements. (Default: ['USD'])
+          targetCurrencies: ['USD']
+          # Optional single target currency override for AccountingDocumentsReceivable (defaults to first of targetCurrencies, else 'USD').
+          # receivablesTargetCurrency: 'USD'
+          # Exchange rate type. (Default: 'M')
+          rateType: 'M'
+          # Optional language keys override for text descriptions (e.g. 'E' for English, 'S' for Spanish).
+          # Defaults when omitted: ['E'] for balance_sheet/profit_and_loss, ['E', 'S'] for flattened hierarchies.
+          # languages: ['E']
+          # Controlling Area subclass used for Profit Center hierarchy mapping. (Default: 'A000')
+          profitCenterHierarchySubclass: 'A000'
+          # Controlling Area subclass used for Cost Center hierarchy mapping. (Default: 'A000')
+          costCenterHierarchySubclass: 'A000'
+
+      - moduleId: sap_cortex_v6_compatibility_inventory
+        modulePath: cortex_v6_compatibility.sap.products.inventory
+        enabled: true
+        syncToKc: false
+        dependencyBindings:
+          sapModule: erp
+          sapMasterData: sap_cortex_v6_compatibility_master_data
+          sapSales: sap_cortex_v6_compatibility_sales
+        dataTargetId: cortex_v6_compatibility_target
+        moduleSettings:
+          # Target currencies for inventory valuation. (Default: ['USD'])
+          targetCurrencies: ['USD']
+          # Exchange rate type. (Default: 'M')
+          rateType: 'M'
+          # Supported language keys for text descriptions. (Default: ['E'])
+          languages: ['E']
+
+      - moduleId: sap_cortex_v6_compatibility_purchasing
+        modulePath: cortex_v6_compatibility.sap.products.purchasing
+        enabled: true
+        syncToKc: false
+        dependencyBindings:
+          sapModule: erp
+          sapMasterData: sap_cortex_v6_compatibility_master_data
+        dataTargetId: cortex_v6_compatibility_target
+        moduleSettings:
+          # List of target currencies for exchange rate conversions. (Default: ['USD'])
+          targetCurrencies: ['USD']
+          # Exchange rate type. (Default: 'M')
+          rateType: 'M'
+          # Supported language keys for vendor performance text descriptions. (Default: ['E', 'S'])
+          languages: ['E', 'S']
+
+      - moduleId: sap_cortex_v6_compatibility_sales
+        modulePath: cortex_v6_compatibility.sap.products.sales
+        enabled: true
+        syncToKc: false
+        dependencyBindings:
+          sapModule: erp
+          sapMasterData: sap_cortex_v6_compatibility_master_data
+        dataTargetId: cortex_v6_compatibility_target
+        moduleSettings:
+          # Supported language keys for sales text descriptions. (Default: ['E'])
+          languages: ['E']

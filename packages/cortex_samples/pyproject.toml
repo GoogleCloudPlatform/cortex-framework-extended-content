@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cortex-samples"
+version = "7.1.1"
+description = "Optional sample consumption data products and Conversational Analytics agent templates for Google Cloud Cortex Framework"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# Runtime framework compatibility (>=7.1.1,<8.0.0) is enforced via `frameworkVersion` in each
+# module's manifest.yaml rather than a PyPI `cortex` dependency until Cortex core publishes to PyPI.
+dependencies = []
+
+[project.entry-points."cortex.namespaces"]
+cortex_samples = "cortex_samples"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cortex_samples"]

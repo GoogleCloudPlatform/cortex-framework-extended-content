@@ -1,0 +1,50 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+description: "Weekly inventory movement and cumulative stock quantity and amount snapshots as of the last day of the week, at the grain of client, plant, material, batch, storage location, company code, stock characteristic, base unit of measure, currency, and calendar week-end date. Rows exist only for weeks with movements."
+fields:
+  - name: "mandt"
+    description: "Client (Mandant)"
+  - name: "werks"
+    description: "Plant"
+  - name: "matnr"
+    description: "Material Number"
+  - name: "charg"
+    description: "Batch Number"
+  - name: "lgort"
+    description: "Storage Location"
+  - name: "bukrs"
+    description: "Company Code"
+  - name: "cal_year"
+    description: "Calendar Year"
+  - name: "cal_week"
+    description: "Calendar Week"
+  - name: "meins"
+    description: "Base Unit of Measure"
+  - name: "waers"
+    description: "Currency Key"
+  - name: "stock_characteristic"
+    description: "Stock Characteristic Classification"
+  - name: "week_end_date"
+    description: "Calendar Week-End Date"
+  - name: "total_weekly_movement_quantity"
+    description: "Total Weekly Stock Movement Quantity"
+  - name: "total_weekly_movement_amount"
+    description: "Total Weekly Stock Movement Amount"
+  - name: "quantity_weekly_cumulative"
+    description: "Cumulative Stock Quantity at Week-End"
+  - name: "amount_weekly_cumulative"
+    description: "Cumulative Stock Amount at Week-End"
+  - name: "source_last_updated_at"
+    description: "Source Last Updated At (Newest Contributing Source Record Timestamp)"

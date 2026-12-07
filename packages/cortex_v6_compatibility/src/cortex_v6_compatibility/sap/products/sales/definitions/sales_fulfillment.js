@@ -1,0 +1,85 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// ___MODULE_CONTEXT___
+// ___TABLE_CONFIG___
+
+const moduleConfig = config.product[moduleContext.moduleId];
+const publish_config = require("includes/publish_config.js");
+const publisher = require("includes/publisher.js");
+
+const languages = moduleConfig.moduleSettings?.languages || ['E'];
+
+const materializationType = tableConfig.materializationType || "table";
+
+const publishConfig = publish_config.getPublishConfig(
+  materializationType,
+  tableConfig,
+  moduleConfig,
+  []
+);
+
+publisher.publish("sales_fulfillment", publishConfig).query(
+  (ctx) => `
+WITH
+  SO AS (
+    SELECT
+      SO.Client_MANDT,
+      -- Delivered-but-not-yet-billed flows (kept by SDDocumentFlow since the
+      -- invoice filter moved into its LEFT JOIN) carry a NULL invoice currency;
+      -- fall back to the order currency so they are neither split into a
+      -- separate group nor dropped by the currency join below.
+      COALESCE(SO.InvoiceCurrency_WAERS, SO.Currency_WAERK) AS InvoiceCurrency_WAERS,
+      SO.MaterialNumber_MATNR,
+      SO.MaterialText_MAKTX,
+      SO.DeliveredUoM_MEINS,
+      SO.ProductHierarchy_PRODH,
+      SO.Language_SPRAS,
+      SUM(SO.DeliveredQty_RFMNG) AS DeliveredQty,
+      (SUM(SO.DeliveredQty_RFMNG) - IFNULL(SUM(SO.InvoiceQty_RFMNG), 0)) AS DeliveredPendingBilling
+    FROM ${ctx.ref('SalesStatus_Items')} AS SO
+    WHERE Language_SPRAS IN UNNEST(${JSON.stringify(languages)})
+    GROUP BY
+      SO.Client_MANDT, SO.Currency_WAERK, SO.DeliveredUoM_MEINS,
+      COALESCE(SO.InvoiceCurrency_WAERS, SO.Currency_WAERK),
+      SalesUnit_VRKME, MaterialNumber_MATNR, MaterialText_MAKTX,
+      ProductHierarchy_PRODH, Language_SPRAS
+  )
+
+SELECT
+  -- Keys fall back to SalesOrders_V2 so materials without deliveries keep
+  -- their identity instead of collapsing into NULL keys.
+  COALESCE(SO.Client_MANDT, vbap.Client_MANDT) AS Client_MANDT,
+  COALESCE(SO.MaterialNumber_MATNR, vbap.MaterialNumber_MATNR) AS MaterialNumber_MATNR,
+  SO.MaterialText_MAKTX,
+  vbap.SalesUnit_VRKME,
+  vbap.Currency_WAERK,
+  SO.DeliveredQty,
+  SO.DeliveredUoM_MEINS,
+  SO.DeliveredPendingBilling,
+  vbap.SalesOrganization_VKORG,
+  SUM(vbap.CumulativeOrderQuantity_KWMENG) AS SalesQty,
+  SUM(vbap.NetPrice_NETWR) AS NetPrice,
+  (SUM(vbap.CumulativeOrderQuantity_KWMENG) - IFNULL(SO.DeliveredQty, 0)) AS PendingDelivery
+FROM ${ctx.ref('SalesOrders_V2')} AS vbap
+LEFT OUTER JOIN SO
+  ON SO.Client_MANDT = vbap.Client_MANDT
+    AND SO.MaterialNumber_MATNR = vbap.MaterialNumber_MATNR
+    AND SO.InvoiceCurrency_WAERS = vbap.Currency_WAERK
+GROUP BY
+  COALESCE(SO.Client_MANDT, vbap.Client_MANDT), vbap.SalesUnit_VRKME, vbap.Currency_WAERK,
+  COALESCE(SO.MaterialNumber_MATNR, vbap.MaterialNumber_MATNR), SO.MaterialText_MAKTX, SO.DeliveredUoM_MEINS,
+  SO.DeliveredQty, SO.DeliveredPendingBilling, vbap.SalesOrganization_VKORG
+`
+);

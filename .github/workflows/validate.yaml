@@ -1,0 +1,65 @@
+name: Validate External Namespace Packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-packages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Run package integrity tests
+        run: uv run --no-project --python 3.13 --with pytest --with pyyaml --with packaging pytest -v packages/*/tests
+
+      - name: Build and verify wheels
+        run: |
+          WHEEL_DIR="$(mktemp -d)"
+          trap 'rm -rf "${WHEEL_DIR}"' EXIT
+          uv build --all-packages --wheel --out-dir "${WHEEL_DIR}"
+          WHEEL_DIR="${WHEEL_DIR}" uv run --no-project --python 3.13 python - <<'PY'
+          import os
+          import pathlib
+          import zipfile
+
+          expected_packages = sorted(pathlib.Path("packages").glob("*/pyproject.toml"))
+          wheels = sorted(pathlib.Path(os.environ["WHEEL_DIR"]).glob("*.whl"))
+          assert len(wheels) == len(expected_packages) and wheels, (
+              f"Expected {len(expected_packages)} wheels for {[p.parent.name for p in expected_packages]}, "
+              f"got: {wheels}"
+          )
+          for whl in wheels:
+              with zipfile.ZipFile(whl) as zf:
+                  names = zf.namelist()
+                  py_files = [n for n in names if n.endswith(".py")]
+                  assert not py_files, f"{whl.name} unexpectedly contains .py files: {py_files}"
+                  assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), (
+                      f"{whl.name} is missing LICENSE in .dist-info/licenses/"
+                  )
+                  ep_files = [n for n in names if n.endswith(".dist-info/entry_points.txt")]
+                  assert len(ep_files) == 1, f"{whl.name} missing entry_points.txt"
+                  ep_text = zf.read(ep_files[0]).decode("utf-8")
+                  assert "[cortex.namespaces]" in ep_text, (
+                      f"{whl.name} missing [cortex.namespaces] entry point"
+                  )
+              print(f"Verified wheel: {whl.name}")
+          PY

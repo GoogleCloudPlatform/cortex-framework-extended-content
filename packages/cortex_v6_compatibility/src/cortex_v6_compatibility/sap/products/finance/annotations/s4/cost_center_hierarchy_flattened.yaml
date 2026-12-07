@@ -1,0 +1,40 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+description: "This table gives detailed information about the cost center hierarchy structure at the granularity of Client (System), setclass, subclass, hierarchy name, language key (LanguageKey_SPRAS), node, and leaf cost center (CostCenter_KOSTL)."
+fields:
+  - name: "Client_MANDT"
+    description: "Client (Mandant)"
+  - name: "HierarchyClass_SETCLASS"
+    description: "Set Class"
+  - name: "HierarchySubClass_SUBCLASS"
+    description: "Organizational Unit (Controlling Area Subclass)"
+  - name: "HierarchyType_HIERBASE"
+    description: "Cost Center Hierarchy Name"
+  - name: "LanguageKey_SPRAS"
+    description: "Language Key"
+  - name: "CostCenter_KOSTL"
+    description: "Cost Center"
+  - name: "CostCenterNode"
+    description: "Cost Center Hierarchy Node"
+  - name: "ParentNode"
+    description: "Parent Hierarchy Node"
+  - name: "ParentNodeText"
+    description: "Parent Hierarchy Node Description"
+  - name: "CostCenterNodeText"
+    description: "Cost Center Node Description"
+  - name: "Level"
+    description: "Hierarchy Level"
+  - name: "IsLeafNode"
+    description: "Indicator: Node is a Leaf Node"

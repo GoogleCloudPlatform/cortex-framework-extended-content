@@ -1,0 +1,130 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Example configuration snippet for enabling `cortex_samples` in your `config/config.yaml`.
+# Assumes this repository was added as a Git submodule at `external_namespaces/` in the workspace root.
+
+data:
+  namespaces:
+    - name: cortex
+    - name: cortex_samples
+      path: ../external_namespaces/packages/cortex_samples/src/cortex_samples
+
+  datasets:
+    - id: samples_target
+      projectId: YOUR_TARGET_PROJECT_ID
+      datasetId: cortex7_samples
+
+  modules:
+    products:
+      # --- SAP Consumption Product Samples ---
+      - moduleId: sap_sales_performance
+        enabled: true
+        modulePath: cortex_samples.sap.products.sales_performance
+        dependencyBindings:
+          sapCustomers: sap_customers
+          sapMaterials: sap_materials
+          sapSalesOrganizationalStructure: sap_sales_organizational_structure
+          sapSalesDocuments: sap_sales_documents
+          sapDeliveryDocuments: sap_delivery_documents
+        dataTargetId: samples_target
+
+      - moduleId: sap_supplier_spend_analysis
+        enabled: true
+        modulePath: cortex_samples.sap.products.supplier_spend_analysis
+        dependencyBindings:
+          sapMaterials: sap_materials
+          sapPurchasingDocuments: sap_purchasing_documents
+          sapPurchasingOrganizationalStructure: sap_purchasing_organizational_structure
+          sapVendors: sap_vendors
+        dataTargetId: samples_target
+
+      # --- SAP Business Data Cloud (BDC) Consumption Product Samples ---
+      # Set `enabled: true` only when configuring a `sap_bdc` Lakehouse Delta Share catalog
+      # (and Analytics Hub WeatherNext / D&B catalogs for weather risk products):
+      - moduleId: sap_bdc_sales_performance
+        enabled: false
+        modulePath: cortex_samples.sap_bdc.products.sales_performance
+        dependencyBindings:
+          sapBdcCustomer: sap_bdc_catalog.customer
+          sapBdcSalesOrder: sap_bdc_catalog.salesorder
+        dataTargetId: samples_target
+
+      - moduleId: sap_bdc_supplier_spend_analysis
+        enabled: false
+        modulePath: cortex_samples.sap_bdc.products.supplier_spend_analysis
+        dependencyBindings:
+          sapBdcSupplier: sap_bdc_catalog.supplier
+          sapBdcPurchasingOrganization: sap_bdc_catalog.purchasingorganization
+          sapBdcProcurementConfigurationData: sap_bdc_catalog.procurementconfigurationdata
+          sapBdcPurchaseOrder: sap_bdc_catalog.purchaseorder
+        dataTargetId: samples_target
+
+      - moduleId: supplier_plant_weather_risk_insights
+        enabled: false
+        modulePath: cortex_samples.sap_bdc.products.supplier_plant_weather_risk_insights
+        dependencyBindings:
+          sapBdcPurchaseOrder: sap_bdc_catalog.purchaseorder
+          sapBdcSupplier: sap_bdc_catalog.supplier
+          sapBdcPlant: sap_bdc_catalog.plant
+          sapBdcAddress: sap_bdc_catalog.address
+          sapBdcProduct: sap_bdc_catalog.product
+          sapBdcCompany: sap_bdc_catalog.company
+          sapBdcDeliveryHeader: sap_bdc_catalog.delivery_header
+          sapBdcDeliveryItem: sap_bdc_catalog.delivery_item
+          weatherNext: ah_weathernext_catalog.weathernext_3_0_0
+        dataTargetId: samples_target
+
+      - moduleId: supplier_inbound_delivery_weather_risk_insights
+        enabled: false
+        modulePath: cortex_samples.sap_bdc.products.supplier_inbound_delivery_weather_risk_insights
+        dependencyBindings:
+          supplierPlantWeatherRiskInsights: supplier_plant_weather_risk_insights
+          dnbShipping: ah_dnb_catalog.shipping_insights
+          weatherNext: ah_weathernext_catalog.weathernext_3_0_0
+        dataTargetId: samples_target
+
+# --- Optional Conversational Analytics & Gemini Agent Templates ---
+# Pre-built agent templates grounded on `cortex_samples` products live under
+# `external_namespaces/packages/cortex_samples/src/cortex_samples/agents/`:
+#
+# conversationalAnalytics:
+#   enabled: true
+#   location: global
+#   agents:
+#     # Requires enabling `sap_sales_performance` (`cortex_samples`) plus the SAP & Salesforce products in `data.modules.products`.
+#     - agentId: cortex-sales-revenue-forecast-assistant
+#       enabled: true
+#       displayName: "Sales Performance & Revenue Forecast Assistant"
+#       contextVersion: published
+#       agentSettings: "../external_namespaces/packages/cortex_samples/src/cortex_samples/agents/sap_sfdc/sales_performance_revenue_forecast/agent_settings.yaml"
+#
+#     # Requires enabling `supplier_plant_weather_risk_insights` and `supplier_inbound_delivery_weather_risk_insights` (`cortex_samples`) and their BDC / WeatherNext / D&B catalogs.
+#     - agentId: cortex-sap-inbound-logistics-risk-analyst
+#       enabled: true
+#       displayName: "SAP Inbound Logistics Risk Agent"
+#       contextVersion: published
+#       agentSettings: "../external_namespaces/packages/cortex_samples/src/cortex_samples/agents/sap_bdc/inbound_logistics_risk/agent_settings.yaml"
+#
+# gemini:
+#   enabled: true
+#   app:
+#     appId: cortex-gemini-assistant
+#     displayName: "Cortex Gemini Assistant"
+#     companyName: "Example Corp"
+#   agents:
+#     - agentId: cortex-sales-revenue-forecast-assistant
+#       enabled: true
+#     - agentId: cortex-sap-inbound-logistics-risk-analyst
+#       enabled: true

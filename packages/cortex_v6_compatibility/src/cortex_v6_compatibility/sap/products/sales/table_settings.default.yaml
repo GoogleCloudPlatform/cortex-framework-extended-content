@@ -1,0 +1,127 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+ecc:
+  sales_orders_v2:
+    tableName: SalesOrders_V2
+    materializationType: table
+  billing:
+    tableName: Billing
+    materializationType: table
+  delivery_headers:
+    tableName: DeliveryHeaders
+    materializationType: table
+  delivery_line_items:
+    tableName: DeliveryLineItems
+    materializationType: table
+  delivery_fact:
+    tableName: DeliveryFact
+    materializationType: table
+  sales_order_status:
+    tableName: SalesOrderStatus
+    materializationType: table
+  sd_status_items:
+    tableName: SDStatus_Items
+    materializationType: table
+  sales_status_items:
+    tableName: SalesStatus_Items
+    materializationType: table
+  pricing_conditions:
+    tableName: PricingConditions
+    materializationType: table
+  sales_order_pricing:
+    tableName: SalesOrderPricing
+    materializationType: table
+  deliveries_status_per_sales_org:
+    tableName: DeliveriesStatus_PerSalesOrg
+    materializationType: table
+  sd_document_flow:
+    tableName: SDDocumentFlow
+    materializationType: view
+  sales_fulfillment:
+    tableName: SalesFulfillment
+    materializationType: table
+  sales_fulfillment_per_order:
+    tableName: SalesFulfillment_perOrder
+    materializationType: table
+  deliveries:
+    tableName: Deliveries
+    materializationType: table
+  one_touch_order:
+    tableName: OneTouchOrder
+    materializationType: table
+  order_to_cash:
+    tableName: OrderToCash
+    materializationType: table
+  prcd_elements:
+    materializationType: view
+  sales_orders:
+    tableName: SalesOrders
+    materializationType: table
+
+s4:
+  sales_orders_v2:
+    tableName: SalesOrders_V2
+    materializationType: table
+  billing:
+    tableName: Billing
+    materializationType: table
+  delivery_headers:
+    tableName: DeliveryHeaders
+    materializationType: table
+  delivery_line_items:
+    tableName: DeliveryLineItems
+    materializationType: table
+  delivery_fact:
+    tableName: DeliveryFact
+    materializationType: table
+  sales_order_status:
+    tableName: SalesOrderStatus
+    materializationType: table
+  sd_status_items:
+    tableName: SDStatus_Items
+    materializationType: table
+  sales_status_items:
+    tableName: SalesStatus_Items
+    materializationType: table
+  pricing_conditions:
+    tableName: PricingConditions
+    materializationType: table
+  sales_order_pricing:
+    tableName: SalesOrderPricing
+    materializationType: table
+  deliveries_status_per_sales_org:
+    tableName: DeliveriesStatus_PerSalesOrg
+    materializationType: table
+  sd_document_flow:
+    tableName: SDDocumentFlow
+    materializationType: view
+  sales_fulfillment:
+    tableName: SalesFulfillment
+    materializationType: table
+  sales_fulfillment_per_order:
+    tableName: SalesFulfillment_perOrder
+    materializationType: table
+  deliveries:
+    tableName: Deliveries
+    materializationType: table
+  one_touch_order:
+    tableName: OneTouchOrder
+    materializationType: table
+  order_to_cash:
+    tableName: OrderToCash
+    materializationType: table
+  sales_orders:
+    tableName: SalesOrders
+    materializationType: table
