@@ -1,0 +1,22 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Node / Dataform
+node_modules/
+.df-credentials.json
+.npm_cache/
+
+# Python / Cortex local artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cortex/
+dist/
+*.local.yaml
