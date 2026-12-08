@@ -84,16 +84,31 @@ def test_agent_templates_reference_existing_assets() -> None:
     agents_dir = SRC_DIR / "agents"
     agent_files = sorted(agents_dir.rglob("agent_settings.yaml"))
     assert len(agent_files) >= 2
+    checked_sys_instructions = 0
+    checked_sql_files = 0
     for settings_path in agent_files:
         data = yaml.safe_load(settings_path.read_text(encoding="utf-8"))
         sys_inst = data.get("systemInstruction")
-        if sys_inst:
-            assert (settings_path.parent / sys_inst).is_file(), (
-                f"Missing systemInstruction '{sys_inst}' referenced by {settings_path}"
+        assert sys_inst, f"Missing systemInstruction in {settings_path}"
+        assert (settings_path.parent / sys_inst).is_file(), (
+            f"Missing systemInstruction '{sys_inst}' referenced by {settings_path}"
+        )
+        checked_sys_instructions += 1
+
+        golden_queries = data.get("goldenQueries") or []
+        assert golden_queries, f"Expected at least one goldenQueries entry in {settings_path}"
+        for gq in golden_queries:
+            assert isinstance(gq, dict), f"Invalid goldenQueries entry in {settings_path}: {gq!r}"
+            sql_file = gq.get("sql")
+            inline_sql = gq.get("inlineSql")
+            assert bool(sql_file) ^ bool(inline_sql), (
+                f"Each goldenQueries entry in {settings_path} must set exactly one of "
+                f"'sql' or 'inlineSql': {gq!r}"
             )
-        for gq in data.get("goldenQueries") or []:
-            sql_file = gq.get("sqlFile") if isinstance(gq, dict) else None
             if sql_file:
                 assert (settings_path.parent / sql_file).is_file(), (
                     f"Missing golden query '{sql_file}' referenced by {settings_path}"
                 )
+                checked_sql_files += 1
+    assert checked_sys_instructions == len(agent_files)
+    assert checked_sql_files >= 11

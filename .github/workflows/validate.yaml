@@ -31,7 +31,7 @@ jobs:
         run: uv python install 3.13
 
       - name: Run package integrity tests
-        run: uv run --no-project --python 3.13 --with pytest --with pyyaml --with packaging pytest -v packages/*/tests
+        run: uv run --python 3.13 --group dev pytest -v packages/*/tests
 
       - name: Build and verify wheels
         run: |
