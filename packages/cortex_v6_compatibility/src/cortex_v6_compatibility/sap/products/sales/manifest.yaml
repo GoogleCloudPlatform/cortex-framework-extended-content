@@ -57,4 +57,4 @@ builder: sap_product
 labels:
   line_of_business: sales
   sap_module: sap_sd
-frameworkVersion: ">=7.1.1,<8.0.0"
+frameworkVersion: ">=7.2.0,<8.0.0"

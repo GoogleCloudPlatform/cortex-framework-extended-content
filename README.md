@@ -17,9 +17,9 @@ Please refer to the [Cortex Framework public documentation](https://docs.cloud.g
 
 ## Core framework compatibility
 
-Each module `manifest.yaml` declares a PEP 440 `frameworkVersion` constraint validated automatically during `uv run cortex-build` and `uv run cortex-compile` (requires Cortex Framework `>=7.1.1`):
+Each module `manifest.yaml` declares a PEP 440 `frameworkVersion` constraint validated automatically during `uv run cortex-build` and `uv run cortex-compile` (requires Cortex Framework `>=7.2.0`):
 
-- **`main` branch:** Compatible with Cortex Framework `>=7.1.1,<8.0.0`.
+- **`main` branch:** Compatible with Cortex Framework `>=7.2.0,<8.0.0`.
 
 ## Getting started
 
